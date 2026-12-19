@@ -1,7 +1,7 @@
 # HANDOFF — Project D 网站复刻
 
-最后更新：2026-12-02
-当前版本：Muse artifact `project-d-wang-zhan-fu-ke` v5（本仓库 `index.html` 为其自包含导出快照）
+最后更新：2026-12-19
+当前版本：v6 极简单屏电影感版（`index.html` 已由原站美学 Theme A 预览定稿替换，约 693 KB）
 
 ## 1. 项目是什么
 
@@ -16,16 +16,18 @@
 - **v2（2026-11-16）**：按 projectd.ac 版式重绘：去 CRT 框、近黑单屏、英文菜单、7 县标注 + 16 个标记、峠详情弹窗、车手卡。
 - **v3（2026-11-16）**：换用 projectd.ac 原站资源：原版 PROJECT. D 字标 SVG、原版关东地图 SVG（18 个 pinpoint）、`stroke.svg`、`bg-vector.svg`、原站字体；18 条峠数据从原站公开接口取回写死进页面。首轮质检发现准星压县名、IBARAKI 被裁，已修正。
 - **v4（2026-11-16）**：箱根一带密集标记的手机端点击遮挡修正（原准星只作显示，中心叠透明点击圆，悬停变黄）。
-- **v5（2026-11-20，当前）**：点击地图标记改为弹**圈速榜**（不再弹赛道信息）；全站日文清除，改为**中英双语**（英文为主、中文为次）。
+- **v5（2026-11-20）**：点击地图标记改为弹**圈速榜**（不再弹赛道信息）；全站日文清除，改为**中英双语**（英文为主、中文为次）。
+- **v6（2026-12-19，当前）**：重做为极简单屏电影感版（沿用并提炼 projectd.ac 原站美学）：隐藏/移除左侧 6 项导航菜单、招募文案及下方 6 个下拉面板；桌面端锁定一屏（`100svh`），只留 `PROJECT. D` 字标与关东 18 峠地图；悬停准星弹出轻量浮签预览最快上山/下山时间；点击准星弹出极致纯粹的 4 要素弹窗（中英峠名、最快上山 & 最快下山纪录、原站 2 秒 `stroke-dashoffset` SVG 路线动态勾勒动画、可配置外链的「点击挑战」按钮）。同时内嵌全部 18 条路线 SVG（修复原 `fetch("assets/vectors/...")` 路径失效及离线 `file://` 问题），移除 12 处重复内联的 base64 `stroke.svg`，`index.html` 体积由约 4.4 MB 降至约 693 KB；修复点击准星后的默认焦点方框问题。
 
 Muse 内的修改方式：后续改版在 Muse 里对同一 artifact 做 edit，再重新 export 覆盖本仓库 `index.html` 并重新 snapshot push（本仓库不保留 Muse 内部的版本历史）。
 
 ## 3. 文件结构
 
 ```
-index.html                  # 自包含单文件（内嵌字标/地图 SVG、18 条峠数据、圈速榜示例数据、笔刷与背景图）
+index.html                  # 自包含单文件（v6：内嵌字标/地图 SVG、18 条路线轮廓 SVG、18 条峠上/下山最快纪录示例数据、CHALLENGE_CONFIG 外链配置）
 HANDOFF.md                  # 本文件
 README.md
+docs/plans/                 # 设计文档（2026-12-13 重设计方案）
 .gitignore
 assets/projectd-ac/         # projectd.ac 原站资源存档（2026-11-16 抓取）
   index.html                #   原站主页（内嵌字标 + 地图 SVG 的出处）
@@ -53,20 +55,23 @@ GET https://btbhmufmh7.execute-api.eu-north-1.amazonaws.com/v1/{pinpoint_id}
 
 刷新数据：逐个 curl 上述接口更新 `assets/projectd-ac/api/*.json` 与 `tracks.json`，再把新数据同步进 `index.html` 的内嵌数据（或在 Muse 里让 agent 重做一版后重新 export）。
 
-## 5. 交互说明（v5）
+## 5. 交互说明（v6）
 
-- **地图 18 个 pinpoint**：点击 → 圈速榜弹窗（RANK / DRIVER / CAR / TIME / GAP / DATE，每峠 8 条；第 1 名整行黄色，前三名金/银/铜，藤原拓海与高桥启介的行带 PROJECT D 标）。弹窗头部只有峠名（英+中）、路线小图、一行长度 + STANDARD 标准时间参照；底部保留小号 Download AC Track 原链接。
-- **TRACKS 列表**：点任意一条与点地图标记打开同一个圈速榜弹窗。
-- **菜单**：TRACKS / CARS / TEAM / DRIVERS / RESULTS / CHALLENGE。RESULTS 为 21战0败战绩表（合计行黄色高亮）；CHALLENGE 为凉介式挑衅文案；页脚以 D = DREAM 点题。原站菜单其实只有 TRACKS / CARS 两项，CARS 在原站无实际内容，其余四项与车手卡为本复刻增补。
-- **语言规则**：无日文。峠名、车手名、地图县名（用「县」不用「県」）、TRACKS 列表、车手卡、RESULTS、CHALLENGE 均为中英双语，英文为主、中文为次；车代号（AE86 / FD3S / FC3S / GT-R 等）不译。
+- **单屏主界面**：无左侧菜单与下方下拉面板，桌面端一屏呈现 `PROJECT. D` 原版字标、关东 18 峠地图（保留 7 县中英标注与透明点击层 `#hitlayer`）、以及页脚 `D = DREAM` 与 `projectd.ac` 来源标注。
+- **悬停预览（Hover）**：鼠标悬停任意准星，在旁弹出轻量浮签，直接显示峠名（英+中）以及 `▲ UPHILL`（最快上山）和 `▼ DOWNHILL`（最快下山）两个时间；自动避开视口上下左右边缘，不抢鼠标焦点。
+- **点击弹窗（Click）**：点击任意准星弹出 4 要素弹窗（点遮罩 / `×` / `Esc` 关闭）：
+  1. 峠名（英文主标 + 中文副标）
+  2. 最快上山（`▲ UPHILL`）与最快下山（`▼ DOWNHILL`）双纪录（大号时间、车手英+中、车型；某方向为空时显示「暂无纪录」）
+  3. 原站 2 秒 SVG 路线动态勾勒动画（`getTotalLength()` + `stroke-dashoffset`，点击路线图可重播，并遵循 `prefers-reduced-motion`）
+  4. 「CHALLENGE · 点击挑战 ↗」外链按钮，由 `index.html` 顶部 `CHALLENGE_CONFIG` 控制（支持 `defaultUrl` 全局默认链接、单峠 `challengeUrl` 单独覆盖，以及 `openInNewTab` 开关以兼容 `acmanager://` 协议）。
+- **无焦点残留框**：`.hitmark` 禁用了 `:focus` / `:focus-visible` 默认方框，鼠标点击后自动 `blur()`，键盘 Tab 聚焦时仅高亮准星本身与浮签。
+- **语言规则**：无日文，中英双语（英文为主、中文为次）；车代号（AE86 / FD3S / FC3S / GT-R 等）不译。
 
 ## 6. 示例数据声明（重要）
 
-圈速榜目前是 **SAMPLE 示例数据**，不是真实纪录：车手与车辆按各峠主场车队从剧情 roster 取（车辆为该车手剧情座驾），圈速以原站 `std_time` 为锚生成（榜首快 2%–5%，后续每名拉开 1–6 秒），日期为 2004 年夏季远征季。弹窗底部已明确标注。
+每条峠的 `uphill` / `downhill` 最快纪录目前为**示例数据**，不是真实纪录。接真实数据时，只需替换 `index.html` 中 `<script>` 顶部的 `TRACKS`（保持 `uphill` / `downhill` 字段结构 `{ time, driverEn, driverCn, car }`，空纪录填 `null`）以及 `CHALLENGE_CONFIG.defaultUrl`（或各峠 `challengeUrl`）即可。
 
-接真实数据时：替换 `index.html` 内圈速榜的数据生成部分（ROSTERS / buildBoard）为真实成绩源（如自有 AC 服务器的圈速导出）即可，榜单结构不用动。
-
-Download AC Track 链接为原站接口原址（ShareMods / RaceDepartment / Patreon / AssettoWorld / OneDrive 等），**未逐一验证有效性**，使用前请自查。
+原版 v5 中从接口引用的 18 条 `Download AC Track` 链接仍存档在 `assets/projectd-ac/tracks.json` 与 `api/*.json` 中（未在 v6 弹窗中展示）。
 
 ## 7. 版权与来源
 
@@ -76,9 +81,9 @@ Download AC Track 链接为原站接口原址（ShareMods / RaceDepartment / Pat
 
 ## 8. 待办 / 下一步
 
-- **首都高服务器版**（未做）：把内容换成自有 AC 首都高服务器——地图换首都高、战绩换服务器战绩、圈速榜接真实成绩。交互沿用 v5：点地图出圈速榜。
-- 圈速榜接真实服务器成绩后去掉 SAMPLE 标注。
-- 逐一验证 18 条 Download AC Track 链接是否仍有效。
+- 替换 `CHALLENGE_CONFIG.defaultUrl`（或各条峠的 `challengeUrl`）为真实的 AC 服务器直连（`acmanager://`）、Discord 或报名表单链接。
+- 接入真实圈速成绩（替换 `TRACKS` 中的 `uphill` / `downhill` 示例数据）。
+- **首都高服务器版**（未做）：把内容换成自有 AC 首都高服务器——地图换首都高、圈速换真实成绩，交互沿用 v6 悬停预览 + 点击弹窗。
 
 ## 9. 推送说明
 
